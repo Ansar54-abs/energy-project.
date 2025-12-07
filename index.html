@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Energy Hub — Interactive City, Simulator & Museum</title>
+<meta name="description" content="Interactive educational site about energy sources. Dark sci-fi neon style. Multiple mini-apps: City, Simulator, Quest, Museum, Future Tech." />
+<style>
+  :root{--bg:#020617;--card:#07122a;--neon:#00e5ff;--accent:#8b5cf6;--accent2:#00ffa3;--muted:#9aa8c3}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,Arial;color:#e6f1ff;background:radial-gradient(circle at 10% 10%, #031024 0%, #020617 40%, #000 100%);min-height:100vh}
+  header{padding:18px 28px;display:flex;align-items:center;justify-content:space-between}
+  .brand{display:flex;gap:12px;align-items:center}
+  .logo{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--neon));display:flex;align-items:center;justify-content:center;font-weight:700;color:#021;box-shadow:0 6px 30px rgba(139,92,246,0.18)}
+  nav{display:flex;gap:10px;align-items:center}
+  nav button{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted);padding:10px 12px;border-radius:8px;cursor:pointer}
+  nav button:hover{color:var(--neon);border-color:rgba(0,229,255,0.18);box-shadow:0 8px 30px rgba(0,229,255,0.04)}
+  main{max-width:1100px;margin:12px auto;padding:14px}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:12px;padding:18px;border:1px solid rgba(255,255,255,0.02);box-shadow:0 8px 30px rgba(2,6,23,0.6)}
+  h1,h2{margin:0}
+  .grid{display:grid;grid-template-columns:1fr 420px;gap:16px}
+  /* city */
+  .city-canvas{background:linear-gradient(180deg,#04102a,#021022);border-radius:12px;padding:16px;position:relative;height:420px;overflow:hidden;border:1px solid rgba(0,229,255,0.06)}
+  .building{position:absolute;cursor:pointer;transition:transform .12s,box-shadow .12s;filter:drop-shadow(0 6px 18px rgba(0,0,0,0.6))}
+  .building:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(0,229,255,0.06)}
+  .badge{font-size:12px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.03);color:var(--muted);display:inline-block;margin-top:10px}
+  .info{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.04));padding:12px;border-radius:10px;color:var(--muted);margin-top:12px}
+  .glow{box-shadow:0 0 18px rgba(0,229,255,0.12), inset 0 0 24px rgba(139,92,246,0.02)}
+  .neon{color:var(--neon)}
+  /* simulator */
+  .sim-row{display:flex;gap:10px;align-items:center}
+  .stat{background:linear-gradient(180deg, #021428, #02121a);padding:12px;border-radius:8px;min-width:120px;text-align:center}
+  .meter{height:12px;background:rgba(255,255,255,0.04);border-radius:8px;overflow:hidden}
+  .meter > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));width:0%}
+  /* quest */
+  .options{display:flex;gap:8px;margin-top:10px}
+  .option{flex:1;padding:10px;border-radius:8px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.02);cursor:pointer;text-align:center}
+  .option:hover{transform:translateY(-6px);box-shadow:0 12px 30px rgba(11,20,40,0.6)}
+  /* museum/future */
+  .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .tile{padding:14px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));border:1px solid rgba(255,255,255,0.02)}
+  .badge-small{font-size:11px;color:var(--muted)}
+  footer{margin:24px auto;text-align:center;color:var(--muted)}
+  @media(max-width:980px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">EH</div>
+    <div>
+      <div style="font-weight:700">Energy Hub</div>
+      <div style="font-size:12px;color:var(--muted)">Explore — Simulate — Save</div>
+    </div>
+  </div>
+  <nav>
+    <button data-view="city">Interactive City</button>
+    <button data-view="sim">Energy Simulator</button>
+    <button data-view="quest">Save the Planet (Quest)</button>
+    <button data-view="museum">Energy Museum</button>
+    <button data-view="future">Future Tech</button>
+  </nav>
+</header>
+<main class="main container">
+  <div class="grid">
+    <section id="city" class="card view">
+      <h2 class="neon">Interactive Energy City</h2>
+      <p class="badge">Click buildings to learn</p>
+      <div class="city-canvas" id="cityCanvas">
+        <!-- Buildings (icons) positioned absolutely -->
+        <div class="building" id="home" style="left:60px;bottom:40px;text-align:center;">🏠<div style="font-size:12px;color:var(--muted)">Home</div></div>
+        <div class="building" id="bridge" style="left:320px;bottom:120px;text-align:center;">🌉<div style="font-size:12px;color:var(--muted)">Bridge</div></div>
+        <div class="building" id="windfarm" style="left:600px;bottom:40px;text-align:center;">🌬️<div style="font-size:12px;color:var(--muted)">Wind</div></div>
+        <div class="building" id="factory" style="left:460px;bottom:210px;text-align:center;">🏭<div style="font-size:12px;color:var(--muted)">Factory</div></div>
+        <div class="building" id="ground" style="left:180px;bottom:220px;text-align:center;">⛏️<div style="font-size:12px;color:var(--muted)">Underground</div></div>
+      </div>
+      <div class="info" id="cityInfo">Click any object in the city to see info about its energy.</div>
+    </section>
+
+    <aside class="card" id="rightPanel">
+      <h3>Quick Actions</h3>
+      <div style="margin-top:10px">
+        <button class="btn-action" id="flashAll" style="padding:10px;border-radius:8px;background:linear-gradient(90deg,var(--accent2),var(--accent));border:none;color:#001">Glow All</button>
+      </div>
+      <div style="margin-top:12px" id="cityStats">
+        <div class="badge-small">City energy facts:</div>
+        <div style="margin-top:8px;color:var(--muted)">Click buildings to learn about Solar, Wind, Hydro, Oil & Geothermal.</div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Simulator -->
+  <section id="sim" class="card view" style="margin-top:18px;display:none">
+    <h2 class="neon">Energy Simulator</h2>
+    <p class="badge">Choose a mix of energy sources and see the result</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px">
+      <label style="flex:1;min-width:160px">Solar: <input id="sSolar" type="range" min="0" max="100" value="25"></label>
+      <label style="flex:1;min-width:160px">Wind: <input id="sWind" type="range" min="0" max="100" value="25"></label>
+      <label style="flex:1;min-width:160px">Hydro: <input id="sHydro" type="range" min="0" max="100" value="20"></label>
+      <label style="flex:1;min-width:160px">Coal: <input id="sCoal" type="range" min="0" max="100" value="15"></label>
+      <label style="flex:1;min-width:160px">Oil: <input id="sOil" type="range" min="0" max="100" value="15"></label>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:12px;align-items:center">
+      <div class="stat">
+        <div style="font-size:13px;color:var(--muted)">Pollution</div>
+        <div class="meter" style="margin-top:6px"><i id="pollBar"></i></div>
+      </div>
+      <div class="stat">
+        <div style="font-size:13px;color:var(--muted)">Cost</div>
+        <div class="meter" style="margin-top:6px"><i id="costBar"></i></div>
+      </div>
+      <div class="stat">
+        <div style="font-size:13px;color:var(--muted)">Output</div>
+        <div class="meter" style="margin-top:6px"><i id="outBar"></i></div>
+      </div>
+      <div style="margin-left:auto"><button id="runSim" style="padding:10px 14px;border-radius:8px;background:linear-gradient(90deg,var(--accent2),var(--accent));border:none;color:#001;cursor:pointer">Run Simulation</button></div>
+    </div>
+    <div id="simTips" style="margin-top:12px;color:var(--muted)">Tip: Move sliders to choose the energy mix. Press Run Simulation.</div>
+  </section>
+
+  <!-- Quest -->
+  <section id="quest" class="card view" style="margin-top:18px;display:none">
+    <h2 class="neon">Save the Planet — Quest</h2>
+    <p class="badge">Choose the best energy in each short story</p>
+    <div id="questArea" style="margin-top:12px"></div>
+  </section>
+
+  <!-- Museum -->
+  <section id="museum" class="card view" style="margin-top:18px;display:none">
+    <h2 class="neon">Energy Museum</h2>
+    <p class="badge">Explore Halls</p>
+    <div class="tiles" style="margin-top:12px">
+      <div class="tile">
+        <h3>Hall of Solar</h3>
+        <p style="color:var(--muted)">Solar energy uses sunlight. Modern panels are more efficient.</p>
+      </div>
+      <div class="tile">
+        <h3>Hall of Wind</h3>
+        <p style="color:var(--muted)">Wind turbines turn wind into electricity.</p>
+      </div>
+      <div class="tile">
+        <h3>Hall of Fossil Fuels</h3>
+        <p style="color:var(--muted)">Coal, oil, and gas are powerful but pollute.</p>
+      </div>
+      <div class="tile">
+        <h3>Hall of the Future</h3>
+        <p style="color:var(--muted)">Learn about fusion, space solar, and hydrogen.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Future Tech -->
+  <section id="future" class="card view" style="margin-top:18px;display:none">
+    <h2 class="neon">Future Energy Tech</h2>
+    <p class="badge">Cool ideas for tomorrow</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+      <div class="tile">
+        <h4>Solar 2050</h4>
+        <p style="color:var(--muted)">Advanced panels, cheaper and stronger.</p>
+      </div>
+      <div class="tile">
+        <h4>Nuclear Fusion</h4>
+        <p style="color:var(--muted)">A clean source with huge power (still experimental).</p>
+      </div>
+      <div class="tile">
+        <h4>Space-Based Solar</h4>
+        <p style="color:var(--muted)">Sunlight in space is constant. Satellites can send energy to Earth.</p>
+      </div>
+      <div class="tile">
+        <h4>Tidal Mega Turbines</h4>
+        <p style="color:var(--muted)">Rivers and tides can make strong and stable power.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>Made for school • Dark sci-fi neon theme • Simple English</footer>
+</main>
+
+<script>
+  // Navigation
+  document.querySelectorAll('nav button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const view = btn.dataset.view;
+      document.querySelectorAll('.view').forEach(v=>v.style.display='none');
+      document.getElementById(view).style.display = 'block';
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+  });
+
+  // CITY interactions
+  const info = document.getElementById('cityInfo');
+  const home = document.getElementById('home');
+  const bridge = document.getElementById('bridge');
+  const windfarm = document.getElementById('windfarm');
+  const factory = document.getElementById('factory');
+  const ground = document.getElementById('ground');
+
+  function glow(el){ el.classList.add('glow'); setTimeout(()=>el.classList.remove('glow'),900); }
+
+  home.addEventListener('click', ()=>{
+    info.innerHTML = '<strong>Home — Solar</strong><div style="margin-top:6px;color:'+getComputedStyle(document.documentElement).getPropertyValue('--muted')+'">Many houses have solar panels on roofs. Solar gives clean electricity for lights and appliances.</div>';
+    glow(home);
+  });
+  bridge.addEventListener('click', ()=>{
+    info.innerHTML = '<strong>Bridge — Hydropower</strong><div style="margin-top:6px;color:'+getComputedStyle(document.documentElement).getPropertyValue('--muted')+'">A bridge or dam can use water to make electricity. Hydropower uses moving water.</div>';
+    glow(bridge);
+  });
+  windfarm.addEventListener('click', ()=>{
+    info.innerHTML = '<strong>Wind Farm — Wind Energy</strong><div style="margin-top:6px;color:'+getComputedStyle(document.documentElement).getPropertyValue('--muted')+'">Wind turbines turn wind into power. They often stand on hills or at sea.</div>';
+    glow(windfarm);
+  });
+  factory.addEventListener('click', ()=>{
+    info.innerHTML = '<strong>Factory — Oil & Gas</strong><div style="margin-top:6px;color:'+getComputedStyle(document.documentElement).getPropertyValue('--muted')+'">Factories often use oil or gas for heat and machines. These sources make pollution.</div>';
+    glow(factory);
+  });
+  ground.addEventListener('click', ()=>{
+    info.innerHTML = '<strong>Underground — Geothermal</strong><div style="margin-top:6px;color:'+getComputedStyle(document.documentElement).getPropertyValue('--muted')+'">Geothermal energy uses heat from under the ground. It is good for heating and power.</div>';
+    glow(ground);
+  });
+
+  document.getElementById('flashAll').addEventListener('click', ()=>{
+    [home,bridge,windfarm,factory,ground].forEach(el=>{ el.classList.add('glow'); setTimeout(()=>el.classList.remove('glow'),1200)});
+  });
+
+  // SIMULATOR logic
+  const sliders = {solar:document.getElementById('sSolar'), wind:document.getElementById('sWind'), hydro:document.getElementById('sHydro'), coal:document.getElementById('sCoal'), oil:document.getElementById('sOil')};
+  const pollBar = document.getElementById('pollBar');
+  const costBar = document.getElementById('costBar');
+  const outBar = document.getElementById('outBar');
+  function runSim(){
+    // read sliders
+    const s = Number(sliders.solar.value);
+    const w = Number(sliders.wind.value);
+    const h = Number(sliders.hydro.value);
+    const c = Number(sliders.coal.value);
+    const o = Number(sliders.oil.value);
+    const total = s+w+h+c+o || 1;
+    // simple model: pollution = weighted average (coal & oil heavy)
+    const pollution = Math.min(100, Math.round((c*1.2 + o*1.1 + (s*0.05) + (w*0.05) + (h*0.02))));
+    // cost = renewable mid, coal/oil cheap initially but hidden costs -> here: coal low cost
+    const cost = Math.min(100, Math.round((s*0.6 + w*0.6 + h*0.7 + c*0.4 + o*0.5)/2));
+    // output = how much energy produced relative to sliders
+    const output = Math.min(100, Math.round((s*0.95 + w*0.9 + h*0.92 + c*1.0 + o*0.98)/2.6));
+    pollBar.style.width = pollution + '%';
+    costBar.style.width = cost + '%';
+    outBar.style.width = output + '%';
+    document.getElementById('simTips').textContent = `Result: Pollution ${pollution} / Cost ${cost} / Output ${output}`;
+  }
+  document.getElementById('runSim').addEventListener('click', runSim);
+  // auto-run when sliders change a lot
+  Object.values(sliders).forEach(s=>s.addEventListener('input', ()=>{ /* optional live update */ }));
+
+  // QUEST implementation (3 steps) - reusing idea
+  const QUEST = [
+    {id:1,title:'The city needs electricity for schools. Choose the best energy.', options:[{k:'solar',t:'Solar',c:true, msg:'Good choice! Solar is clean and good for homes.'},{k:'coal',t:'Coal',c:false,msg:'Coal makes smoke and is bad.'},{k:'oil',t:'Oil',c:false,msg:'Oil pollutes and is not best.'}]},
+    {id:2,title:'A windy island needs power at night. Which is best?', options:[{k:'wind',t:'Wind',c:true,msg:'Wind can work at night too.'},{k:'solar',t:'Solar',c:false,msg:'Solar does not work well at night.'},{k:'coal',t:'Coal',c:false,msg:'Coal makes pollution.'}]},
+    {id:3,title:'A town needs heating. There is hot water underground. Choose.', options:[{k:'geothermal',t:'Geothermal',c:true,msg:'Geothermal is great for heat.'},{k:'oil',t:'Oil',c:false,msg:'Oil heats but pollutes.'},{k:'hydro',t:'Hydro',c:false,msg:'Hydro is for electricity, not heating.'}]} 
+  ];
+  let qIndex = 0;
+  const questArea = document.getElementById('questArea');
+  function renderQuest(){
+    const q = QUEST[qIndex];
+    questArea.innerHTML = `<div style="padding:12px;background:rgba(0,0,0,0.25);border-radius:10px"><h3 style='margin-top:0'>${q.title}</h3><div class='options'>${q.options.map((o,i)=>`<div class='option' data-i='${i}'>${o.t}</div>`).join('')}</div><div id='qHint' style='margin-top:8px;color:var(--muted)'>Choose the clean and reliable energy.</div></div>`;
+    questArea.querySelectorAll('.option').forEach(opt=>opt.addEventListener('click', ()=>{
+      const i = Number(opt.dataset.i); const choice = q.options[i];
+      if(choice.c){
+        // correct
+        qIndex++;
+        if(qIndex >= QUEST.length){
+          questArea.innerHTML = `<div style='padding:14px;border-radius:10px;background:linear-gradient(90deg,rgba(0,255,163,0.06),rgba(139,92,246,0.04))'><h3>Well done! You saved the planet steps.</h3><p style='color:var(--muted)'>You picked good energy for each story.</p><button id='qRestart' style='margin-top:8px;padding:8px 10px;border-radius:8px;background:linear-gradient(90deg,var(--accent2),var(--accent));border:none;color:#001'>Play again</button></div>`;
+          document.getElementById('qRestart').addEventListener('click', ()=>{ qIndex=0; renderQuest(); });
+        } else { renderQuest(); }
+      } else {
+        // wrong — show message
+        opt.style.background = 'rgba(239,68,68,0.12)';
+        const hint = document.getElementById('qHint');
+        hint.textContent = choice.msg + ' Try again.';
+      }
+    }));
+  }
+  renderQuest();
+
+  // FUTURE and MUSEUM are static blocks — could be expanded
+
+  // Default view: city
+  document.querySelector('nav button[data-view="city"]').click();
+</script>
+</body>
+</html>
